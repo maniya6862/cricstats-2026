@@ -1,0 +1,61 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: cricket_stats
+      MYSQL_USER: cricket_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-cricket_local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cricket_root_local}
+    ports:
+      - "3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: cricket_stats
+      MYSQL_USER: cricket_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-cricket_local}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./newMatch:/app/newMatch
+      - ./2026-performance-dashboard.html:/app/2026-performance-dashboard.html:ro
+      - ./players.html:/app/players.html:ro
+      - ./player.html:/app/player.html:ro
+      - ./bowler.html:/app/bowler.html:ro
+      - ./player_awards.csv:/app/player_awards.csv:ro
+      - ./player_bowling_by_match.csv:/app/player_bowling_by_match.csv:ro
+      - ./2026_player_performance_summary.xlsx:/app/2026_player_performance_summary.xlsx:ro
+      - ./2026_player_runs_by_match.xlsx:/app/2026_player_runs_by_match.xlsx:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pdf-importer:
+    build: .
+    command: ["python", "import_new_matches.py", "--watch"]
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: cricket_stats
+      MYSQL_USER: cricket_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-cricket_local}
+    volumes:
+      - ./newMatch:/app/newMatch
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a27">
+  <title>Anshu Kamal 11 | Bowler stats</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172331;
+      --muted: #75808a;
+      --line: #e6e9e9;
+      --paper: #fff;
+      --canvas: #f3f5f2;
+      --navy: #101a27;
+      --navy-soft: #1b2b3a;
+      --lime: #c9ef73;
+      --green: #2a7155;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); line-height: 1.5; }
+    a { color: inherit; }
+    .shell { max-width: 1200px; margin: auto; padding: 28px clamp(16px, 4vw, 56px) 48px; }
+    .hero { padding: clamp(26px, 5vw, 48px); border-radius: 26px; color: white; background: linear-gradient(120deg, var(--navy), var(--navy-soft)); }
+    .eyebrow { margin: 0 0 12px; color: var(--lime); font-size: .73rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.3rem); letter-spacing: -.055em; line-height: 1.05; }
+    .hero-copy { margin: 14px 0 0; color: #c0c9d0; }
+    .hero-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .hero-link { padding: 7px 12px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: white; font-size: .8rem; text-decoration: none; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+    .stat { min-height: 105px; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); }
+    .stat-label { color: var(--muted); font-size: .75rem; font-weight: 650; }
+    .stat-value { margin-top: 6px; font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 800; letter-spacing: -.05em; }
+    .section { margin-top: 28px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .section-head h2 { margin: 0; font-size: 1.1rem; }
+    .section-head p { margin: 0; color: var(--muted); font-size: .78rem; }
+    .table-shell { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem; text-align: left; }
+    th { padding: 12px 14px; background: #f8faf8; color: var(--muted); font-size: .68rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 12px 14px; border-top: 1px solid #edf0ee; white-space: nowrap; }
+    tbody tr:hover { background: #f8faf7; }
+    .score { font-weight: 800; }
+    .source-link { color: var(--green); font-weight: 700; text-decoration: none; }
+    .award-icons, .award-legend { display: flex; align-items: center; gap: 7px; }
+    .award-icon { display: inline-grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; background: #f4f0e2; font-size: 1rem; }
+    .award-icon.mom { background: #eaf1f7; }
+    .award-legend { flex-wrap: wrap; color: var(--muted); font-size: .75rem; }
+    .award-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .error { margin-top: 18px; padding: 14px 16px; border: 1px solid #e8c5c0; border-radius: 12px; background: #fff3f1; color: #8b3328; font-size: .82rem; }
+    footer { margin-top: 24px; color: #87919a; font-size: .72rem; }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) {
+      .shell { padding: 14px 12px 30px; }
+      .hero { border-radius: 20px; }
+      .stat { min-height: 90px; padding: 14px; }
+      .section-head { align-items: start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">Anshu Kamal 11 / Anshu 11 · bowling profile</p>
+      <h1 id="bowlerName">Loading bowler…</h1>
+      <p class="hero-copy">Match-by-match bowling record from available scorecards.</p>
+      <nav class="hero-nav" aria-label="Page navigation">
+        <a class="hero-link" href="/">← Dashboard</a>
+      </nav>
+    </header>
+
+    <div class="stats" id="bowlerStats" aria-live="polite">
+      <article class="stat"><div class="stat-label">Wickets</div><div class="stat-value">—</div></article>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Bowling performances</h2>
+        <p id="performanceCount"></p>
+        <div class="award-legend" aria-label="Award icon legend">
+          <span class="award-legend-item"><span class="award-icon" aria-hidden="true">🏅</span> Best Bowler</span>
+          <span class="award-legend-item"><span class="award-icon mom" aria-hidden="true">🏆</span> Man of the Match</span>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Opponent</th><th>Innings</th><th>Overs</th><th>Maidens</th><th>Runs</th><th>Wickets</th><th>Economy</th><th>Awards</th><th>Source</th></tr>
+          </thead>
+          <tbody id="performancesBody">
+            <tr><td colspan="10">Loading bowling stats…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>Figures are taken from the bowler’s row in each available CricHeroes scorecard; the scorecard link opens the original match.</footer>
+  </main>
+  <script>
+    const number = value => new Intl.NumberFormat("en-IN").format(Number(value) || 0);
+    const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const rawPlayer = window.location.pathname.split("/").pop() || "";
+    const player = decodeURIComponent(rawPlayer);
+    const awardIcons = {
+      "Best Bowler": { icon: "🏅", className: "", label: "Best Bowler" },
+      "Man of the Match": { icon: "🏆", className: "mom", label: "Man of the Match" }
+    };
+    const statsConfig = [
+      ["Wickets", "Total wickets"],
+      ["Matches", "Matches"],
+      ["Innings", "Innings"],
+      ["Runs_Conceded", "Runs conceded"]
+    ];
+
+    fetch(`/api/bowlers/${encodeURIComponent(player)}`)
+      .then(response => {
+        if (!response.ok) throw new Error(response.status === 404 ? "No bowling stats found for this player." : `Bowler API returned ${response.status}`);
+        return response.json();
+      })
+      .then(data => {
+        document.title = `${data.player} | Anshu Kamal 11 bowling stats`;
+        document.getElementById("bowlerName").textContent = data.player;
+        document.getElementById("bowlerStats").innerHTML = statsConfig.map(([key, label]) =>
+          `<article class="stat"><div class="stat-label">${label}</div><div class="stat-value">${number(data.stats[key])}</div></article>`
+        ).join("");
+        document.getElementById("performanceCount").textContent = `${data.performances.length} recorded bowling performances`;
+        document.getElementById("performancesBody").innerHTML = data.performances.map(row => {
+          const scorecardUrl = String(row.Source_URL || "");
+          const awards = (row.Awards || []).map(awardType => {
+            const award = awardIcons[awardType];
+            return award
+              ? `<span class="award-icon ${award.className}" role="img" aria-label="${safe(award.label)}" title="${safe(award.label)}">${award.icon}</span>`
+              : "";
+          }).join("");
+          const source = scorecardUrl.startsWith("https://cricheroes.com/scorecard/")
+            ? `<a class="source-link" href="${safe(scorecardUrl)}" target="_blank" rel="noopener noreferrer">CricHeroes ↗</a>`
+            : safe(row.Source_File ? `Local PDF: ${row.Source_File}` : "Unavailable");
+          return `
+            <tr>
+              <td>${safe(new Date(`${row.Date}T00:00:00`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }))}</td>
+              <td>${safe(row.Opponent)}</td>
+              <td>${number(row.Innings)}</td>
+              <td>${safe(row.Overs)}</td>
+              <td>${number(row.Maidens)}</td>
+              <td>${number(row.Runs_Conceded)}</td>
+              <td class="score">${number(row.Wickets)}</td>
+              <td>${Number(row.Economy).toFixed(2)}</td>
+              <td><span class="award-icons">${awards || "—"}</span></td>
+              <td>${source}</td>
+            </tr>
+          `;
+        }).join("");
+      })
+      .catch(error => {
+        document.getElementById("bowlerName").textContent = player || "Bowler not found";
+        document.getElementById("bowlerStats").innerHTML = `<div class="error">${safe(error.message)}</div>`;
+        document.getElementById("performanceCount").textContent = "";
+        document.getElementById("performancesBody").innerHTML = `<tr><td colspan="10">${safe(error.message)}</td></tr>`;
+      });
+  </script>
+</body>
+</html>
